@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+build/
+wheels/
+
+# Node / frontend
+node_modules/
+frontend/dist/
+
+# SQLite / локальные данные
+backend/esp.db
+*.db-journal
+
+# Env
+.env
+.env.local
+frontend/.env
+
+# IDE / OS
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store

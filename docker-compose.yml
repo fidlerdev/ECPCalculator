@@ -1,0 +1,35 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ecp-backend
+    ports:
+      - "38471:8000"
+    environment:
+      ESP_DB_PATH: /data/esp.db
+      CORS_ORIGINS: "http://localhost:35173,http://127.0.0.1:35173,http://localhost:5173,http://127.0.0.1:5173"
+    volumes:
+      - ecp_sqlite:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ecp-frontend
+    ports:
+      - "35173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  ecp_sqlite:

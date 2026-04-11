@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+#root {
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.leaflet-container {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  z-index: 0;
+}
+
+.esp-marker-pin {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.leaflet-popup-content {
+  margin: 12px 14px;
+  min-width: 220px;
+}
+
+.leaflet-control-attribution {
+  display: none;
+}
