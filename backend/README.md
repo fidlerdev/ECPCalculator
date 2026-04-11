@@ -33,6 +33,7 @@ curl -X POST http://localhost:8000/api/generate-test-data
 ## Основные эндпоинты
 
 - `GET /api/esps` — список ЭЦН для карты
+- `POST /api/esps` — добавить реальную запись (тело JSON: паспортные кривые, координаты, телеметрия, модель скважины)
 - `GET /api/esps/{id}` — полная карточка
 - `GET /api/esps/{id}/curves?frequency_hz=` — паспорт + кривые Hнас/Hскв для графиков (частота по умолчанию — текущая из БД)
 - `POST /api/esps/{id}/optimize` — подбор частоты: **максимум дебита** при `eta_min`, `power_factor` (лимит мощности), плюс данные для графиков (`chart_*`, `sweep` с флагом `feasible`)

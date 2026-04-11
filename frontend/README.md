@@ -13,7 +13,15 @@ pnpm install
 pnpm dev
 ```
 
-Приложение: `http://localhost:5173`.
+Приложение: `http://localhost:5173` (или URL из вывода Vite). **HMR / Fast Refresh** включён по умолчанию: правки в `.jsx`/`.css` подхватываются без полной перезагрузки.
+
+Если изменения не видны при сохранении (часто Windows или проект в Docker volume), запусти с опросом диска:
+
+```bash
+set VITE_USE_POLLING=1&& pnpm dev
+```
+
+(PowerShell: `$env:VITE_USE_POLLING=1; pnpm dev`)
 
 ## API
 
@@ -39,6 +47,8 @@ pnpm preview
 
 ## Docker
 
-Из корня репозитория: `docker compose up --build` — фронт на **35173**, API на **38471** (см. корневой `README.md`). В образе фронта `VITE_API_URL` пустой: запросы идут на тот же хост через nginx (`/api/...`).
+Из корня репозитория: `docker compose up --build` — фронт **Vite dev** на **http://localhost:35173** с **HMR** (volume `./frontend:/app`, отдельный volume для `node_modules`). Прокси `/api` внутри контейнера идёт на сервис `backend:8000`; переменные `VITE_PROXY_TARGET`, `VITE_HMR_CLIENT_PORT`, `VITE_HMR_HOST` задаёт Compose.
 
-Локально без Docker: не задавай `VITE_API_URL` (или оставь пустым) — `pnpm dev` проксирует `/api` на `http://127.0.0.1:8000`. Явный URL в `.env` нужен только если бэк на другом хосте/порту.
+Прод-сборка с nginx: [Dockerfile](Dockerfile) (`pnpm build` + nginx), в Compose по умолчанию не используется.
+
+Локально без Docker: не задавай `VITE_API_URL` (или оставь пустым) — `pnpm dev` проксирует `/api` на `http://127.0.0.1:8000` (или `VITE_PROXY_TARGET`). Явный URL в `.env` нужен только если бэк на другом хосте/порту.

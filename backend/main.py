@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy.orm import Session
 
 from database import Base, engine, get_db
@@ -155,6 +155,55 @@ class GenerateResponse(BaseModel):
     count: int
 
 
+class ESPCreateIn(BaseModel):
+    name: str = Field(..., min_length=1, max_length=128)
+    well_name: str = Field(..., min_length=1, max_length=128)
+    lat: float = Field(..., ge=-90, le=90)
+    lon: float = Field(..., ge=-180, le=180)
+    region: str = Field(..., min_length=1, max_length=64)
+    status: str = Field(..., min_length=1, max_length=32)
+    nominal_frequency_hz: float = Field(default=50.0, ge=35.0, le=65.0)
+    flow_curve: list[float]
+    head_curve: list[float]
+    efficiency_curve: list[float]
+    power_curve: list[float]
+    current_frequency: float = Field(..., ge=5.0, le=100.0)
+    current_flow: float = Field(..., ge=0.0)
+    current_head: float = Field(..., ge=0.0)
+    current_efficiency: float = Field(..., ge=0.01, le=0.99)
+    current_power: float = Field(..., ge=0.0)
+    static_head: float = Field(..., ge=0.0)
+    productivity_coefficient: float = Field(..., ge=0.0)
+    model_type: str
+
+    @field_validator("model_type")
+    @classmethod
+    def _model_type_ok(cls, v: str) -> str:
+        t = v.lower().strip()
+        if t not in ("linear", "quadratic"):
+            raise ValueError("model_type: linear или quadratic")
+        return t
+
+    @model_validator(mode="after")
+    def _same_length_and_twin(self) -> ESPCreateIn:
+        n = len(self.flow_curve)
+        if n < 3:
+            raise ValueError("В паспорте нужно минимум 3 точки")
+        if len(self.head_curve) != n or len(self.efficiency_curve) != n or len(self.power_curve) != n:
+            raise ValueError("Длины flow/head/efficiency/power должны совпадать")
+        try:
+            ESPDigitalTwin(
+                self.flow_curve,
+                self.head_curve,
+                self.efficiency_curve,
+                self.power_curve,
+                nominal_frequency_hz=self.nominal_frequency_hz,
+            )
+        except Exception as e:
+            raise ValueError(f"Паспорт не проходит проверку цифрового двойника: {e}") from e
+        return self
+
+
 def _build_optimizer(row: ESP) -> ESPOptimizer:
     pump = ESPDigitalTwin(
         row.flow_curve,
@@ -171,6 +220,35 @@ def _build_optimizer(row: ESP) -> ESPOptimizer:
 def list_esps(db: Session = Depends(get_db)):
     rows = db.query(ESP).order_by(ESP.id).all()
     return rows
+
+
+@app.post("/api/esps", response_model=ESPDetailOut)
+def create_esp(body: ESPCreateIn, db: Session = Depends(get_db)):
+    row = ESP(
+        name=body.name.strip(),
+        well_name=body.well_name.strip(),
+        lat=body.lat,
+        lon=body.lon,
+        region=body.region.strip(),
+        status=body.status.strip(),
+        nominal_frequency_hz=body.nominal_frequency_hz,
+        flow_curve=[float(x) for x in body.flow_curve],
+        head_curve=[float(x) for x in body.head_curve],
+        efficiency_curve=[float(x) for x in body.efficiency_curve],
+        power_curve=[float(x) for x in body.power_curve],
+        current_frequency=body.current_frequency,
+        current_flow=body.current_flow,
+        current_head=body.current_head,
+        current_efficiency=body.current_efficiency,
+        current_power=body.current_power,
+        static_head=body.static_head,
+        productivity_coefficient=body.productivity_coefficient,
+        model_type=body.model_type,
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return row
 
 
 @app.get("/api/esps/{esp_id}", response_model=ESPDetailOut)

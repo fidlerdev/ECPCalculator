@@ -17,6 +17,11 @@ export async function fetchEsps() {
   return data
 }
 
+export async function createEsp(body) {
+  const { data } = await api.post('/api/esps', body)
+  return data
+}
+
 export async function fetchEspDetail(espId) {
   const { data } = await api.get(`/api/esps/${espId}`)
   return data

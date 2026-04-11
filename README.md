@@ -36,17 +36,19 @@
 
 | Сервис  | Хост-порт | Внутри контейнера |
 |---------|-----------|-------------------|
-| Фронт (nginx + статика, прокси `/api` → бэк) | **35173** | 80 |
+| Фронт (**Vite dev**, HMR, прокси `/api` → бэк) | **35173** | 5173 |
 | Бэкенд (прямой доступ к API, Swagger)      | **38471** | 8000 |
 
 ```bash
 docker compose up --build -d
 ```
 
-Открыть UI: **http://localhost:35173**. Первый раз наполни БД:
+Открыть UI: **http://localhost:35173** (горячая перезагрузка: `./frontend` смонтирован в контейнер). Первый старт фронта может занять время из‑за `pnpm install`. Первый раз наполни БД:
 
 ```bash
 curl -X POST http://localhost:38471/api/generate-test-data
 ```
 
-SQLite в именованном volume `ecp_sqlite` (`ESP_DB_PATH=/data/esp.db`). Остановка: `docker compose down` (данные в volume сохраняются; `docker compose down -v` — удалит volume).
+SQLite в именованном volume `ecp_sqlite` (`ESP_DB_PATH=/data/esp.db`). Зависимости фронта в volume `ecp_frontend_node_modules`. Остановка: `docker compose down` (данные в volume сохраняются; `docker compose down -v` — удалит volume).
+
+Статическая сборка (nginx) по-прежнему собирается из [frontend/Dockerfile](frontend/Dockerfile) без Compose — для прод отдельно.
