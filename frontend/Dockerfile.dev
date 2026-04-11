@@ -5,8 +5,10 @@ WORKDIR /app
 RUN corepack enable && corepack prepare pnpm@10 --activate
 
 COPY docker-entrypoint.dev.sh /usr/local/bin/docker-entrypoint.dev.sh
-RUN chmod +x /usr/local/bin/docker-entrypoint.dev.sh
+RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.dev.sh \
+    && chmod +x /usr/local/bin/docker-entrypoint.dev.sh
 
 EXPOSE 5173
 
-ENTRYPOINT ["docker-entrypoint.dev.sh"]
+# Явно sh: иначе CRLF с Windows даёт «no such file» у shebang
+ENTRYPOINT ["sh", "/usr/local/bin/docker-entrypoint.dev.sh"]

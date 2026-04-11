@@ -36,9 +36,10 @@ services:
     volumes:
       - ./frontend:/app
       - ecp_frontend_node_modules:/app/node_modules
+    # Не ждём health бэка — иначе при падении API порт 35173 вообще не поднимется
     depends_on:
       backend:
-        condition: service_healthy
+        condition: service_started
     restart: unless-stopped
 
 volumes:

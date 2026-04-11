@@ -1,0 +1,3 @@
+# Скрипты для Linux-контейнеров — только LF
+*.sh text eol=lf
+docker-entrypoint.dev.sh text eol=lf

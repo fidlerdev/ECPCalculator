@@ -1,4 +1,3 @@
-#!/bin/sh
 set -e
 cd /app
 if [ ! -f package.json ]; then
@@ -6,4 +5,5 @@ if [ ! -f package.json ]; then
   exit 1
 fi
 pnpm install
-exec pnpm dev --host 0.0.0.0 --port 5173
+# Явно vite: pnpm run dev не гарантирует проброс --host/--port в vite
+exec pnpm exec vite --host 0.0.0.0 --port 5173

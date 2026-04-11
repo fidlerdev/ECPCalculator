@@ -40,7 +40,7 @@
 | Бэкенд (прямой доступ к API, Swagger)      | **38471** | 8000 |
 
 ```bash
-docker compose up --build -d
+docker compose up --build --force-recreate -d
 ```
 
 Открыть UI: **http://localhost:35173** (горячая перезагрузка: `./frontend` смонтирован в контейнер). Первый старт фронта может занять время из‑за `pnpm install`. Первый раз наполни БД:
@@ -52,3 +52,5 @@ curl -X POST http://localhost:38471/api/generate-test-data
 SQLite в именованном volume `ecp_sqlite` (`ESP_DB_PATH=/data/esp.db`). Зависимости фронта в volume `ecp_frontend_node_modules`. Остановка: `docker compose down` (данные в volume сохраняются; `docker compose down -v` — удалит volume).
 
 Статическая сборка (nginx) по-прежнему собирается из [frontend/Dockerfile](frontend/Dockerfile) без Compose — для прод отдельно.
+
+**Порт 35173 не открывается:** посмотри логи фронта — `docker compose logs -f frontend`. Частые причины: старый образ nginx вместо Vite (`docker compose build --no-cache frontend`), контейнер `ecp-frontend` в статусе `Exited`, бэкенд ещё не поднялся (страница всё равно может открыться, API заработает позже).
