@@ -15,10 +15,10 @@ import { fetchEspCurves, fetchEspDetail, optimizeEsp } from '../api.js'
 
 function ChartCard({ title, subtitle, children }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="glass-panel rounded-2xl p-4">
       <div className="mb-3">
         <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
-        {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
+        {subtitle && <p className="text-xs text-slate-600">{subtitle}</p>}
       </div>
       <div className="h-[280px] w-full min-w-0">{children}</div>
     </div>
@@ -94,13 +94,13 @@ export default function EspDashboardModal({ espBrief, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-[10000] flex flex-col bg-slate-950/55 p-0 backdrop-blur-sm md:p-4"
+      className="glass-overlay fixed inset-0 z-[10000] flex flex-col p-0 md:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="esp-dashboard-title"
     >
-      <div className="flex max-h-full min-h-0 flex-1 flex-col overflow-hidden rounded-none bg-white shadow-2xl md:rounded-2xl">
-        <header className="flex shrink-0 flex-wrap items-start justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-4 md:px-6">
+      <div className="glass-panel-strong flex max-h-full min-h-0 flex-1 flex-col overflow-hidden rounded-none md:rounded-3xl">
+        <header className="glass-modal-bar flex shrink-0 flex-wrap items-start justify-between gap-3 px-4 py-4 md:px-6">
           <div>
             <p className="text-xs font-medium uppercase tracking-wide text-indigo-600">
               ЭЦН · цифровой двойник
@@ -121,14 +121,14 @@ export default function EspDashboardModal({ espBrief, onClose }) {
               type="button"
               onClick={load}
               disabled={loading}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 shadow-sm hover:bg-slate-50 disabled:opacity-50"
+              className="glass-btn rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 disabled:opacity-50"
             >
               Обновить
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-slate-800"
+              className="glass-btn-dark rounded-xl px-4 py-2 text-sm font-semibold text-white"
             >
               Закрыть
             </button>
@@ -140,7 +140,7 @@ export default function EspDashboardModal({ espBrief, onClose }) {
             <p className="text-center text-slate-500">Загрузка данных…</p>
           )}
           {loadErr && (
-            <p className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+            <p className="glass-alert rounded-2xl p-4 text-sm font-medium text-red-900">
               {loadErr}
             </p>
           )}
@@ -148,8 +148,8 @@ export default function EspDashboardModal({ espBrief, onClose }) {
           {!loading && !loadErr && detail && (
             <>
               <section className="mb-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <h3 className="mb-2 text-xs font-semibold uppercase text-slate-500">
+                <div className="glass-panel rounded-2xl p-4">
+                  <h3 className="mb-2 text-xs font-semibold uppercase text-slate-600">
                     Текущий режим (телеметрия / БД)
                   </h3>
                   <dl className="grid grid-cols-2 gap-2 text-sm">
@@ -167,8 +167,8 @@ export default function EspDashboardModal({ espBrief, onClose }) {
                     <dd className="font-medium">{detail.current_power} кВт</dd>
                   </dl>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <h3 className="mb-2 text-xs font-semibold uppercase text-slate-500">
+                <div className="glass-panel rounded-2xl p-4">
+                  <h3 className="mb-2 text-xs font-semibold uppercase text-slate-600">
                     Модель скважины (приток)
                   </h3>
                   <dl className="grid grid-cols-2 gap-2 text-sm">
@@ -184,11 +184,11 @@ export default function EspDashboardModal({ espBrief, onClose }) {
                     <dd className="font-medium">{detail.nominal_frequency_hz} Гц</dd>
                   </dl>
                 </div>
-                <div className="rounded-xl border border-indigo-100 bg-indigo-50/80 p-4 shadow-sm md:col-span-2 lg:col-span-1">
-                  <h3 className="mb-2 text-xs font-semibold uppercase text-indigo-800">
+                <div className="glass-panel-accent rounded-2xl p-4 md:col-span-2 lg:col-span-1">
+                  <h3 className="mb-2 text-xs font-semibold uppercase text-indigo-950">
                     Оптимизация ПЧ
                   </h3>
-                  <p className="mb-3 text-xs text-indigo-900/80">
+                  <p className="mb-3 text-xs text-indigo-950/85">
                     Критерий: <strong>максимум дебита</strong> при ограничениях по КПД и
                     мощности (запас по отказу/перегрузу).
                   </p>
@@ -196,7 +196,7 @@ export default function EspDashboardModal({ espBrief, onClose }) {
                     type="button"
                     onClick={runOptimize}
                     disabled={optLoading}
-                    className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="glass-btn-primary w-full rounded-xl px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {optLoading ? 'Расчёт…' : 'Подобрать оптимальную частоту'}
                   </button>
@@ -230,7 +230,7 @@ export default function EspDashboardModal({ espBrief, onClose }) {
                 </div>
               </section>
 
-              <h3 className="mb-4 text-sm font-bold uppercase tracking-wide text-slate-500">
+              <h3 className="mb-4 text-sm font-bold uppercase tracking-wide text-slate-600">
                 Графики
               </h3>
               <div className="grid gap-6 lg:grid-cols-2">
@@ -240,7 +240,7 @@ export default function EspDashboardModal({ espBrief, onClose }) {
                 >
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={passport} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.4)" />
                       <XAxis dataKey="q" type="number" domain={['dataMin', 'dataMax']} tick={{ fontSize: 11 }} name="Q" />
                       <YAxis yAxisId="h" tick={{ fontSize: 11 }} domain={['auto', 'auto']} />
                       <YAxis yAxisId="e" orientation="right" tick={{ fontSize: 11 }} domain={[0, 'auto']} />
@@ -258,7 +258,7 @@ export default function EspDashboardModal({ espBrief, onClose }) {
                 >
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={passport} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.4)" />
                       <XAxis dataKey="q" type="number" domain={['dataMin', 'dataMax']} tick={{ fontSize: 11 }} />
                       <YAxis tick={{ fontSize: 11 }} />
                       <Tooltip />
@@ -274,7 +274,7 @@ export default function EspDashboardModal({ espBrief, onClose }) {
                 >
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={systemCurrent} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.4)" />
                       <XAxis dataKey="q" type="number" tick={{ fontSize: 11 }} />
                       <YAxis tick={{ fontSize: 11 }} />
                       <Tooltip />
@@ -300,7 +300,7 @@ export default function EspDashboardModal({ espBrief, onClose }) {
                   >
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={systemOptimal} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.4)" />
                         <XAxis dataKey="q" type="number" tick={{ fontSize: 11 }} />
                         <YAxis tick={{ fontSize: 11 }} />
                         <Tooltip />
@@ -327,7 +327,7 @@ export default function EspDashboardModal({ espBrief, onClose }) {
                   >
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={sweep} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.4)" />
                         <XAxis dataKey="frequency_hz" type="number" tick={{ fontSize: 11 }} />
                         <YAxis tick={{ fontSize: 11 }} />
                         <Tooltip
@@ -381,7 +381,7 @@ export default function EspDashboardModal({ espBrief, onClose }) {
                   >
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={sweep} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.4)" />
                         <XAxis dataKey="frequency_hz" type="number" tick={{ fontSize: 11 }} />
                         <YAxis tick={{ fontSize: 11 }} />
                         <Tooltip />
